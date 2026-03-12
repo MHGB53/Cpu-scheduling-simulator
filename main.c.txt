@@ -1,0 +1,72 @@
+#include <stdio.h>
+#include "os.h"
+
+int main() {
+    int n, choice, quantum;
+
+    printf("Enter the number of processes: ");
+    scanf("%d", &n);
+
+    struct Process p[n];
+
+    
+    for (int i = 0; i < n; i++) {
+        printf("Enter details for Process %d:\n", i + 1);
+        p[i].pid = i + 1; 
+        printf("Arrival  & burst Time: ");
+        scanf("%d %d", &p[i].arrival,&p[i].bt);
+        p[i].pri = -1;  
+    }
+
+  
+    do {
+        printf("\nChoose Scheduling Algorithm:\n");
+        printf("1. First-Come-First-Served (FCFS)\n");
+        printf("2. Shortest Job First (SJF)\n");
+        printf("3. Priority Scheduling\n");
+        printf("4. Round Robin\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("\nFCFS Scheduling:\n");
+                fcfs(p, n);
+                break;
+
+            case 2:
+                printf("\nShortest Job First (SJF) Scheduling:\n");
+                sjf(p, n);
+                break;
+
+            case 3:
+                
+                printf("\nPriority Scheduling:\n");
+                for (int i = 0; i < n; i++) {
+                    printf("Enter Priority for Process %d : ", i + 1);
+                    scanf("%d", &p[i].pri);
+                }
+                priorityScheduling(p, n);
+                break;
+
+            case 4:
+                printf("\nRound Robin Scheduling:\n");
+                printf("Enter Time Quantum: ");
+                scanf("%d", &quantum);
+                RoundRobin(p, n, quantum);
+                break;
+
+            case 5:
+                printf("Exiting program.\n");
+                break;
+
+            default:
+                printf("Invalid choice! Please select a valid option.\n");
+                break;
+        }
+    } while (choice != 5);
+
+    return 0;
+}
+

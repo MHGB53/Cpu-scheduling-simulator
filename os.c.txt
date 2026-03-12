@@ -1,0 +1,176 @@
+#include <stdio.h>
+#include "os.h"
+
+//fcfs
+void fcfs(struct Process p[], int n) {
+    struct Process temp;
+
+    // Sort processes by arrival time
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (p[j].arrival > p[j + 1].arrival) {
+                temp = p[j];
+                p[j] = p[j + 1];
+                p[j + 1] = temp;
+            }
+        }
+    }
+
+    int ct = 0; // Current Time
+    float twt = 0; // Total Waiting Time
+    for (int i = 0; i < n; i++) {
+        if (ct < p[i].arrival) {
+            ct = p[i].arrival;
+        }
+        p[i].wt = ct - p[i].arrival;
+        ct += p[i].bt;
+        p[i].complete = ct;
+        p[i].tt = p[i].complete - p[i].arrival;
+        twt += p[i].wt;
+    }
+
+    printf("PID | Arrival | Burst | Waiting | Turnaround | Completion\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d   | %d       | %d    | %d      | %d         | %d\n",
+               p[i].pid, p[i].arrival, p[i].bt, p[i].wt, p[i].tt, p[i].complete);
+    }
+    printf("Average Waiting Time: %.2f\n", twt / n);
+}
+
+
+//sjfs
+void sjf(struct Process p[], int n) {
+    int remaining[n], wt[n], complete = 0, t = 0, shortest;
+    float twt = 0;
+
+    for (int i = 0; i < n; i++) {
+        remaining[i] = p[i].bt;
+    }
+
+    while (complete < n) {
+        shortest = -1;
+        for (int i = 0; i < n; i++) {
+            if (p[i].arrival <= t && remaining[i] > 0) {
+                if (shortest == -1 || remaining[i] < remaining[shortest]) {
+                    shortest = i;
+                }
+            }
+        }
+
+        if (shortest == -1) {
+            t++;
+            continue;
+        }
+
+        remaining[shortest]--;
+        if (remaining[shortest] == 0) {
+            complete++;
+            int ft = t + 1;
+            wt[shortest] = ft - p[shortest].arrival - p[shortest].bt;
+            if (wt[shortest] < 0) wt[shortest] = 0;
+            p[shortest].wt = wt[shortest];
+            p[shortest].tt = ft - p[shortest].arrival;
+            p[shortest].complete = ft;
+            twt += wt[shortest];
+        }
+
+        t++;
+    }
+
+    printf("PID | Arrival | Burst | Waiting | Turnaround | Completion\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d   | %d       | %d    | %d      | %d         | %d\n",
+               p[i].pid, p[i].arrival, p[i].bt, p[i].wt, p[i].tt, p[i].complete);
+    }
+    printf("Average Waiting Time: %.2f\n", twt / n);
+}
+
+
+
+// priorty queue
+void priorityScheduling(struct Process p[], int n) {
+    struct Process temp;
+
+    // Sort by priority (lower is higher priority)
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (p[i].pri > p[j].pri) {
+                temp = p[i];
+                p[i] = p[j];
+                p[j] = temp;
+            }
+        }
+    }
+
+    int ct = 0;
+    float twt = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (ct < p[i].arrival) {
+            ct = p[i].arrival;
+        }
+        p[i].wt = ct - p[i].arrival;
+        ct += p[i].bt;
+        p[i].complete = ct;
+        p[i].tt = p[i].complete - p[i].arrival;
+        twt += p[i].wt;
+    }
+
+    printf("PID | Priority | Arrival | Burst | Waiting | Turnaround | Completion\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d   | %d        | %d       | %d    | %d      | %d         | %d\n",
+               p[i].pid, p[i].pri, p[i].arrival, p[i].bt, p[i].wt, p[i].tt, p[i].complete);
+    }
+    printf("Average Waiting Time: %.2f\n", twt / n);
+}
+
+
+void RoundRobin(struct Process p[], int n, int quantum) {
+    int t = 0, completed = 0;
+    
+    for (int i = 0; i < n; i++) {
+        p[i].rt = p[i].bt;
+        
+    }
+
+    
+    while (completed < n) {
+        int ex=0;
+        for (int i = 0; i < n; i++) {
+            
+            if (p[i].rt > 0 && p[i].arrival <= t) {
+               ex=1;
+                if (p[i].rt > quantum) {
+                    t += quantum;
+                    p[i].rt -= quantum;
+                } else {
+                    t += p[i].rt;
+                    p[i].rt = 0;
+                    p[i].complete = t;
+                    p[i].wt = p[i].complete - p[i].arrival - p[i].bt;
+
+                    completed++;
+                }
+            }
+            
+        }
+        if(ex==0){
+            t++;
+        }
+    }
+   float twt=0; printf("PID\tArrival\tBurst\tCompletion\tTurnaround\tWaiting\n");
+    for (int i = 0; i < n; i++) {
+    p[i].tt = p[i].complete - p[i].arrival;  // Turnaround time calculation
+    twt += p[i].wt;  // Add waiting time to total waiting time
+    printf("P%d\t%d\t%d\t%d\t\t%d\t\t%d\n", 
+           p[i].pid,
+           p[i].arrival,
+           p[i].bt,
+           p[i].complete,
+           p[i].tt,
+           p[i].wt);  // Printing waiting time now
+}
+
+    printf("average waiting time : %f",twt/n);
+}
+

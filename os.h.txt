@@ -1,0 +1,17 @@
+struct Process {
+    int pid;         // Process ID
+    int arrival;     // Arrival Time
+    int bt;          // Burst Time
+    int pri;         // Priority (for Priority Scheduling)
+    int complete;    // Completion Time
+    int wt;          // Waiting Time
+    int tt;          // Turnaround Time
+    int rt;          // Remaining Time (for Round Robin and SJF)
+};
+
+// 2samy 2l functions
+void fcfs(struct Process p[], int n);
+void sjf(struct Process p[], int n);
+void priorityScheduling(struct Process p[], int n);
+void RoundRobin(struct Process p[], int n, int quantum);
+
